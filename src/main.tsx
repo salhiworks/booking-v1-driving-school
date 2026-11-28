@@ -3,6 +3,8 @@ import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import App from './App';
 import { ErrorBoundary } from './components/ui/ErrorBoundary';
+import { SetupScreen } from './components/ui/SetupScreen';
+import { isSupabaseConfigured } from './lib/config';
 import './index.css';
 
 const rootEl = document.getElementById('root')!;
@@ -15,10 +17,15 @@ if (splash && splash.parentNode) {
 
 ReactDOM.createRoot(rootEl).render(
   <React.StrictMode>
-    <ErrorBoundary>
-      <BrowserRouter>
-        <App />
-      </BrowserRouter>
-    </ErrorBoundary>
+    {import.meta.env.PROD && !isSupabaseConfigured ? (
+      // A live site never falls back to demo data or a demo dashboard.
+      <SetupScreen />
+    ) : (
+      <ErrorBoundary>
+        <BrowserRouter>
+          <App />
+        </BrowserRouter>
+      </ErrorBoundary>
+    )}
   </React.StrictMode>
 );

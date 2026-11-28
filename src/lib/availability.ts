@@ -12,7 +12,6 @@ import {
   formatTimeLabel,
   toDateString,
 } from './utils';
-import { businessNow } from './businessTime';
 
 interface GenerateSlotsInput {
   date: Date;
@@ -21,7 +20,8 @@ interface GenerateSlotsInput {
   blockedDates: BlockedDate[];
   appointments: BookedSlot[];
   settings: BusinessSettings | null;
-  now?: Date;
+  /** The business's wall-clock "now" (see businessTime.ts). */
+  now: Date;
 }
 
 export function generateAvailableSlots({
@@ -31,7 +31,7 @@ export function generateAvailableSlots({
   blockedDates,
   appointments,
   settings,
-  now = businessNow(settings?.time_zone),
+  now,
 }: GenerateSlotsInput): TimeSlot[] {
   if (!service) return [];
 

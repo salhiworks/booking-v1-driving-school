@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Save, Loader2, Building2, Mail, Phone, MapPin, Clock4, Bell, Globe } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { BusinessSettings } from '../../types';
+import { DEFAULT_TIME_ZONE, timeZoneOptions } from '../../lib/businessTime';
 
 interface SettingsForm {
   business_name: string;
@@ -20,7 +21,7 @@ const EMPTY: SettingsForm = {
   business_address: '',
   slot_interval_minutes: 30,
   booking_notice_hours: 2,
-  time_zone: 'America/New_York',
+  time_zone: DEFAULT_TIME_ZONE,
 };
 
 interface Props {
@@ -55,7 +56,7 @@ export function BusinessSettingsAdmin({ onUpdated }: Props) {
             business_address: s.business_address ?? '',
             slot_interval_minutes: s.slot_interval_minutes ?? 30,
             booking_notice_hours: s.booking_notice_hours ?? 2,
-            time_zone: s.time_zone ?? 'America/New_York',
+            time_zone: s.time_zone ?? DEFAULT_TIME_ZONE,
           });
         }
       } catch (err: any) {
@@ -232,17 +233,21 @@ export function BusinessSettingsAdmin({ onUpdated }: Props) {
             <div>
               <label className="label-field">Time Zone</label>
               <IconInput icon={<Globe className="h-4 w-4" />}>
-                <input
+                <select
                   required
-                  type="text"
-                  placeholder="America/New_York"
                   value={form.time_zone}
                   onChange={(e) => update('time_zone', e.target.value)}
                   className="input-field pl-10"
-                />
+                >
+                  {timeZoneOptions(form.time_zone).map((zone) => (
+                    <option key={zone} value={zone}>
+                      {zone}
+                    </option>
+                  ))}
+                </select>
               </IconInput>
               <p className="mt-1 text-[11px] text-ink-500">
-                IANA time zone, e.g. America/New_York
+                Bookings, availability and booking notice use this time zone.
               </p>
             </div>
           </div>

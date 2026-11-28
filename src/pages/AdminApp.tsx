@@ -16,6 +16,7 @@ import { supabase } from '../lib/supabase';
 import { isSupabaseConfigured } from '../lib/config';
 import { BusinessSettings } from '../types';
 import { DEMO_SETTINGS } from '../lib/demoData';
+import { resolveTimeZone } from '../lib/businessTime';
 
 export function AdminApp() {
   const { state, signIn, signOut } = useAdminAuth();
@@ -77,6 +78,9 @@ export function AdminApp() {
     return <Unauthorized email={state.user.email ?? ''} onSignOut={signOut} />;
   }
 
+  // "Today" in the dashboard is the business's day (device date only if the zone is invalid).
+  const timeZone = resolveTimeZone(settings);
+
   return (
     <AdminLayout
       tab={tab}
@@ -85,11 +89,11 @@ export function AdminApp() {
       onSignOut={signOut}
       businessName={settings?.business_name}
     >
-      {tab === 'overview' && <Overview onJumpTab={(t) => setTab(t)} />}
+      {tab === 'overview' && <Overview onJumpTab={(t) => setTab(t)} timeZone={timeZone} />}
       {tab === 'appointments' && <Appointments />}
       {tab === 'services' && <ServicesAdmin />}
       {tab === 'hours' && <BusinessHoursAdmin />}
-      {tab === 'blocked' && <BlockedDatesAdmin />}
+      {tab === 'blocked' && <BlockedDatesAdmin timeZone={timeZone} />}
       {tab === 'settings' && (
         <BusinessSettingsAdmin onUpdated={(s) => setSettings(s)} />
       )}

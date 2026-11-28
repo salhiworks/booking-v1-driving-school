@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
   addDays,
   addMonths,
@@ -43,7 +43,12 @@ import { generateAvailableSlots } from '../../lib/availability';
 import { Spinner } from '../ui/Spinner';
 import { supabase } from '../../lib/supabase';
 import { isSupabaseConfigured } from '../../lib/config';
-import { businessNow, businessToday } from '../../lib/businessTime';
+import {
+  DEFAULT_TIME_ZONE,
+  businessNow,
+  businessToday,
+  resolveTimeZone,
+} from '../../lib/businessTime';
 
 interface BookingProps {
   services: Service[];
@@ -52,6 +57,9 @@ interface BookingProps {
   settings: BusinessSettings | null;
   initialService: Service | null;
   onBookingComplete: (data: BookingSummary) => void;
+  /** The public catalog/settings could not be loaded (never replaced by demo data). */
+  loadError?: boolean;
+  onRetryLoad?: () => void;
 }
 
 export interface BookingSummary {
@@ -79,7 +87,11 @@ export function Booking({
   settings,
   initialService,
   onBookingComplete,
+  loadError,
+  onRetryLoad,
 }: BookingProps) {
+  // The business's time zone; null = booking shows a setup message instead of times.
+  const timeZone = resolveTimeZone(settings);
   const [step, setStep] = useState(1);
   const [selectedService, setSelectedService] = useState<Service | null>(initialService);
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
@@ -87,6 +99,8 @@ export function Booking({
   const [appointmentsForDay, setAppointmentsForDay] = useState<BookedSlot[]>([]);
   const [loadingSlots, setLoadingSlots] = useState(false);
   const [busyVersion, setBusyVersion] = useState(0);
+  // An error never means "all free": the time slots are replaced by a message.
+  const [busyError, setBusyError] = useState<'missing' | 'error' | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
@@ -117,11 +131,12 @@ export function Booking({
 
   // Fetch the day's busy times when the date changes. Visitors cannot read appointments;
   // get_booked_slots returns pending and confirmed times without personal data. If it
-  // fails we continue with no busy times: the database is the final check on insert.
+  // fails, no times are shown (see busyError).
   useEffect(() => {
     let cancelled = false;
     async function fetchForDay() {
       if (!selectedDate) return;
+      setBusyError(null);
       if (!isSupabaseConfigured) {
         setAppointmentsForDay([]);
         return;
@@ -132,8 +147,8 @@ export function Booking({
         const { data, error } = await supabase.rpc('get_booked_slots', { p_from: dateStr, p_to: dateStr });
         if (!cancelled) {
           if (error) {
-            console.warn('Could not load booked times:', error.message);
             setAppointmentsForDay([]);
+            setBusyError(error.code === 'PGRST202' || error.code === '42883' ? 'missing' : 'error');
           } else {
             setAppointmentsForDay(
               ((data as BookedSlot[] | null) ?? []).map((row) => ({
@@ -144,6 +159,8 @@ export function Booking({
             );
           }
         }
+      } catch {
+        if (!cancelled) setBusyError('error');
       } finally {
         if (!cancelled) setLoadingSlots(false);
       }
@@ -155,7 +172,7 @@ export function Booking({
   }, [selectedDate, busyVersion]);
 
   const slots: TimeSlot[] = useMemo(() => {
-    if (!selectedService || !selectedDate) return [];
+    if (!selectedService || !selectedDate || !timeZone || busyError) return [];
     return generateAvailableSlots({
       date: selectedDate,
       service: selectedService,
@@ -163,8 +180,31 @@ export function Booking({
       blockedDates,
       appointments: appointmentsForDay,
       settings,
+      now: businessNow(timeZone),
     });
-  }, [selectedService, selectedDate, businessHours, blockedDates, appointmentsForDay, settings]);
+  }, [selectedService, selectedDate, businessHours, blockedDates, appointmentsForDay, settings, timeZone, busyError]);
+
+  // Shown instead of the time slots when they can't be trusted.
+  const slotsNotice: ReactNode = !timeZone ? (
+    <BookingNotice
+      title="Online booking isn't set up yet."
+      detail={
+        settings?.time_zone === undefined
+          ? 'Site owner: run the Full Setup SQL from the guide in the Supabase SQL Editor.'
+          : 'Site owner: choose your business time zone in the dashboard Settings.'
+      }
+    />
+  ) : busyError === 'missing' ? (
+    <BookingNotice
+      title="Online booking isn't set up yet."
+      detail="Site owner: run the Full Setup SQL from the guide in the Supabase SQL Editor."
+    />
+  ) : busyError === 'error' ? (
+    <BookingNotice
+      title="We couldn't load the available times. Please try again."
+      onRetry={() => setBusyVersion((v) => v + 1)}
+    />
+  ) : null;
 
   const canGoNext =
     (step === 1 && !!selectedService) ||
@@ -267,14 +307,20 @@ export function Booking({
               {/* Main step content */}
               <div className="lg:col-span-8 lg:border-r lg:border-ink-100">
                 <div className="px-6 py-8 sm:px-10 sm:py-10">
-                  {step === 1 && (
+                  {loadError && (
+                    <BookingNotice
+                      title="We couldn't load the available times. Please try again."
+                      onRetry={onRetryLoad}
+                    />
+                  )}
+                  {!loadError && step === 1 && (
                     <ServicePicker
                       services={services}
                       selected={selectedService}
                       onSelect={setSelectedService}
                     />
                   )}
-                  {step === 2 && selectedService && (
+                  {!loadError && step === 2 && selectedService && (
                     <DateTimePicker
                       service={selectedService}
                       selectedDate={selectedDate}
@@ -286,11 +332,12 @@ export function Booking({
                       blockedDates={blockedDates}
                       businessHours={businessHours}
                       noticeHours={settings?.booking_notice_hours ?? 2}
-                      timeZone={settings?.time_zone}
+                      timeZone={timeZone ?? DEFAULT_TIME_ZONE}
                       notice={submitError}
+                      slotsNotice={slotsNotice}
                     />
                   )}
-                  {step === 3 && (
+                  {!loadError && step === 3 && (
                     <DetailsForm
                       form={form}
                       setForm={setForm}
@@ -490,6 +537,33 @@ function ServicePicker({
   );
 }
 
+/* Setup or loading problem, shown where the time slots (or the booking flow) would be. */
+function BookingNotice({
+  title,
+  detail,
+  onRetry,
+}: {
+  title: string;
+  detail?: string;
+  onRetry?: () => void;
+}) {
+  return (
+    <div className="grid place-items-center rounded-xl border border-dashed border-ink-200 bg-ink-50/60 p-8 text-center text-sm text-ink-600">
+      <div className="font-semibold text-ink-900">{title}</div>
+      {detail && <div className="mt-1 text-xs text-ink-500">{detail}</div>}
+      {onRetry && (
+        <button
+          type="button"
+          onClick={onRetry}
+          className="mt-4 rounded-xl bg-navy-900 px-4 py-2 text-sm font-semibold text-white transition-all hover:bg-navy-800"
+        >
+          Try again
+        </button>
+      )}
+    </div>
+  );
+}
+
 function DateTimePicker({
   service,
   selectedDate,
@@ -503,6 +577,7 @@ function DateTimePicker({
   noticeHours,
   timeZone,
   notice,
+  slotsNotice,
 }: {
   service: Service;
   selectedDate: Date | null;
@@ -514,10 +589,11 @@ function DateTimePicker({
   blockedDates: BlockedDate[];
   businessHours: BusinessHour[];
   noticeHours: number;
-  timeZone?: string;
+  timeZone: string;
   notice?: string | null;
+  slotsNotice: ReactNode;
 }) {
-  const [month, setMonth] = useState<Date>(startOfMonth(businessNow(timeZone)));
+  const [month, setMonth] = useState<Date>(startOfMonth(businessToday(timeZone)));
   const today = businessToday(timeZone);
 
   const days = useMemo(() => {
@@ -627,7 +703,9 @@ function DateTimePicker({
           </div>
 
           <div className="mt-4 min-h-[200px]">
-            {!selectedDate ? (
+            {slotsNotice ? (
+              slotsNotice
+            ) : !selectedDate ? (
               <div className="grid place-items-center rounded-xl bg-ink-50 p-8 text-center text-sm text-ink-500">
                 Pick a date on the calendar to see available time slots.
               </div>

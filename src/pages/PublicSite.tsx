@@ -12,7 +12,8 @@ import { usePublicData } from '../hooks/usePublicData';
 import { Service } from '../types';
 
 export function PublicSite() {
-  const { services, businessHours, blockedDates, settings, loading, isDemo } = usePublicData();
+  const { services, businessHours, blockedDates, settings, loading, error, isDemo, refresh } =
+    usePublicData();
   const [selectedService, setSelectedService] = useState<Service | null>(null);
   const [successData, setSuccessData] = useState<BookingSummary | null>(null);
 
@@ -73,6 +74,8 @@ export function PublicSite() {
               settings={settings}
               initialService={selectedService}
               onBookingComplete={handleBookingComplete}
+              loadError={!!error}
+              onRetryLoad={refresh}
             />
           </>
         )}

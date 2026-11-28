@@ -19,12 +19,15 @@ import {
   formatCurrency,
   toDateString,
 } from '../../lib/utils';
+import { businessToday, parseDateKey } from '../../lib/businessTime';
 
 interface OverviewProps {
   onJumpTab?: (tab: 'appointments' | 'services') => void;
+  /** The business time zone; null (invalid setting) falls back to the device date. */
+  timeZone?: string | null;
 }
 
-export function Overview({ onJumpTab }: OverviewProps) {
+export function Overview({ onJumpTab, timeZone }: OverviewProps) {
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [services, setServices] = useState<Service[]>([]);
   const [loading, setLoading] = useState(true);
@@ -50,7 +53,10 @@ export function Overview({ onJumpTab }: OverviewProps) {
     })();
   }, []);
 
-  const today = useMemo(() => toDateString(new Date()), []);
+  const today = useMemo(
+    () => toDateString(timeZone ? businessToday(timeZone) : new Date()),
+    [timeZone]
+  );
   const stats = useMemo(() => {
     const upcoming = appointments.filter(
       (a) =>
@@ -69,8 +75,7 @@ export function Overview({ onJumpTab }: OverviewProps) {
   }, [appointments, services, today]);
 
   const next7Days = useMemo(() => {
-    const start = new Date();
-    start.setHours(0, 0, 0, 0);
+    const start = parseDateKey(today);
     return stats.upcoming
       .filter((a) => {
         const d = combineDateAndTime(a.appointment_date, a.start_time);
@@ -78,7 +83,7 @@ export function Overview({ onJumpTab }: OverviewProps) {
         return diff >= 0 && diff <= 7;
       })
       .slice(0, 6);
-  }, [stats.upcoming]);
+  }, [stats.upcoming, today]);
 
   const recentPending = useMemo(
     () => stats.pending.slice(0, 5),

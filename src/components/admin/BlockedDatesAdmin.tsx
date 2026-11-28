@@ -3,8 +3,9 @@ import { Plus, Trash2, CalendarX2, Loader2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { BlockedDate } from '../../types';
 import { Spinner } from '../ui/Spinner';
+import { businessToday, dateKey } from '../../lib/businessTime';
 
-export function BlockedDatesAdmin() {
+export function BlockedDatesAdmin({ timeZone }: { timeZone?: string | null }) {
   const [items, setItems] = useState<BlockedDate[]>([]);
   const [loading, setLoading] = useState(true);
   const [date, setDate] = useState('');
@@ -74,7 +75,8 @@ export function BlockedDatesAdmin() {
     }
   };
 
-  const today = new Date().toISOString().slice(0, 10);
+  // The business's today (device date only if the stored time zone is invalid).
+  const today = dateKey(timeZone ? businessToday(timeZone) : new Date());
   const upcoming = items.filter((i) => i.blocked_date >= today);
   const past = items.filter((i) => i.blocked_date < today);
 

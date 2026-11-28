@@ -9,7 +9,7 @@ import {
 const FALLBACK_URL = 'https://placeholder.supabase.co';
 const FALLBACK_KEY = 'public-anon-placeholder';
 
-if (!isSupabaseConfigured) {
+if (!isSupabaseConfigured && import.meta.env.DEV) {
   // Don't crash — keep the public site usable with demo data and surface a banner.
   // eslint-disable-next-line no-console
   console.warn(

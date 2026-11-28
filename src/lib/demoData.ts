@@ -16,6 +16,7 @@ export const DEMO_SETTINGS: BusinessSettings = {
   business_address: '200 Maple Avenue, Suite 4, Riverside',
   slot_interval_minutes: 30,
   booking_notice_hours: 2,
+  time_zone: 'America/New_York',
   created_at: NOW,
 };
 
