@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Save, Loader2, Building2, Mail, Phone, MapPin, Clock4, Bell } from 'lucide-react';
+import { Save, Loader2, Building2, Mail, Phone, MapPin, Clock4, Bell, Globe } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { BusinessSettings } from '../../types';
 
@@ -10,6 +10,7 @@ interface SettingsForm {
   business_address: string;
   slot_interval_minutes: number;
   booking_notice_hours: number;
+  time_zone: string;
 }
 
 const EMPTY: SettingsForm = {
@@ -19,6 +20,7 @@ const EMPTY: SettingsForm = {
   business_address: '',
   slot_interval_minutes: 30,
   booking_notice_hours: 2,
+  time_zone: 'America/New_York',
 };
 
 interface Props {
@@ -53,6 +55,7 @@ export function BusinessSettingsAdmin({ onUpdated }: Props) {
             business_address: s.business_address ?? '',
             slot_interval_minutes: s.slot_interval_minutes ?? 30,
             booking_notice_hours: s.booking_notice_hours ?? 2,
+            time_zone: s.time_zone ?? 'America/New_York',
           });
         }
       } catch (err: any) {
@@ -224,6 +227,22 @@ export function BusinessSettingsAdmin({ onUpdated }: Props) {
               </IconInput>
               <p className="mt-1 text-[11px] text-ink-500">
                 Minimum lead time required before a student can book a lesson.
+              </p>
+            </div>
+            <div>
+              <label className="label-field">Time Zone</label>
+              <IconInput icon={<Globe className="h-4 w-4" />}>
+                <input
+                  required
+                  type="text"
+                  placeholder="America/New_York"
+                  value={form.time_zone}
+                  onChange={(e) => update('time_zone', e.target.value)}
+                  className="input-field pl-10"
+                />
+              </IconInput>
+              <p className="mt-1 text-[11px] text-ink-500">
+                IANA time zone, e.g. America/New_York
               </p>
             </div>
           </div>

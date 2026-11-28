@@ -5,7 +5,6 @@ import {
   endOfMonth,
   isBefore,
   isSameMonth,
-  startOfDay,
   startOfMonth,
   startOfWeek,
 } from 'date-fns';
@@ -24,8 +23,8 @@ import {
   User,
 } from 'lucide-react';
 import {
-  Appointment,
   BlockedDate,
+  BookedSlot,
   BusinessHour,
   BusinessSettings,
   Service,
@@ -44,6 +43,7 @@ import { generateAvailableSlots } from '../../lib/availability';
 import { Spinner } from '../ui/Spinner';
 import { supabase } from '../../lib/supabase';
 import { isSupabaseConfigured } from '../../lib/config';
+import { businessNow, businessToday } from '../../lib/businessTime';
 
 interface BookingProps {
   services: Service[];
@@ -84,8 +84,9 @@ export function Booking({
   const [selectedService, setSelectedService] = useState<Service | null>(initialService);
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [selectedSlot, setSelectedSlot] = useState<TimeSlot | null>(null);
-  const [appointmentsForDay, setAppointmentsForDay] = useState<Appointment[]>([]);
+  const [appointmentsForDay, setAppointmentsForDay] = useState<BookedSlot[]>([]);
   const [loadingSlots, setLoadingSlots] = useState(false);
+  const [busyVersion, setBusyVersion] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
@@ -114,10 +115,9 @@ export function Booking({
     setSelectedSlot(null);
   }, [selectedDate, selectedService]);
 
-  // Fetch appointments for the day when date changes (uses RPC-friendly approach but
-  // here we cannot select all appointments as anonymous — so we degrade gracefully:
-  // appointments fetched only if RLS allows. If not, slots will be generated without
-  // existing-appointment overlap protection. Admin-side cancellations remain authoritative.
+  // Fetch the day's busy times when the date changes. Visitors cannot read appointments;
+  // get_booked_slots returns pending and confirmed times without personal data. If it
+  // fails we continue with no busy times: the database is the final check on insert.
   useEffect(() => {
     let cancelled = false;
     async function fetchForDay() {
@@ -129,16 +129,19 @@ export function Booking({
       setLoadingSlots(true);
       try {
         const dateStr = toDateString(selectedDate);
-        const { data, error } = await supabase
-          .from('appointments')
-          .select('id, appointment_date, start_time, end_time, status, service_id')
-          .eq('appointment_date', dateStr)
-          .neq('status', 'cancelled');
+        const { data, error } = await supabase.rpc('get_booked_slots', { p_from: dateStr, p_to: dateStr });
         if (!cancelled) {
           if (error) {
+            console.warn('Could not load booked times:', error.message);
             setAppointmentsForDay([]);
           } else {
-            setAppointmentsForDay((data as Appointment[]) ?? []);
+            setAppointmentsForDay(
+              ((data as BookedSlot[] | null) ?? []).map((row) => ({
+                appointment_date: row.appointment_date,
+                start_time: row.start_time,
+                end_time: row.end_time,
+              }))
+            );
           }
         }
       } finally {
@@ -149,7 +152,7 @@ export function Booking({
     return () => {
       cancelled = true;
     };
-  }, [selectedDate]);
+  }, [selectedDate, busyVersion]);
 
   const slots: TimeSlot[] = useMemo(() => {
     if (!selectedService || !selectedDate) return [];
@@ -202,7 +205,18 @@ export function Booking({
           notes: form.notes.trim() || null,
         });
 
-        if (error) throw error;
+        if (error) {
+          if (error.code === '23P01') {
+            // Someone booked this time first: refresh busy times, back to time selection, keep the details.
+            setSubmitError(error.message || 'That time was just booked. Please choose another time.');
+            setSelectedSlot(null);
+            setBusyVersion((v) => v + 1);
+            setStep(2);
+          } else {
+            setSubmitError(error.message || 'Could not submit booking. Please try again.');
+          }
+          return;
+        }
       }
 
       onBookingComplete({
@@ -272,6 +286,8 @@ export function Booking({
                       blockedDates={blockedDates}
                       businessHours={businessHours}
                       noticeHours={settings?.booking_notice_hours ?? 2}
+                      timeZone={settings?.time_zone}
+                      notice={submitError}
                     />
                   )}
                   {step === 3 && (
@@ -301,7 +317,10 @@ export function Booking({
             {/* Footer actions */}
             <div className="flex items-center justify-between gap-4 border-t border-ink-100 bg-white px-6 py-5 sm:px-10">
               <button
-                onClick={() => setStep((s) => Math.max(1, s - 1))}
+                onClick={() => {
+                  setSubmitError(null);
+                  setStep((s) => Math.max(1, s - 1));
+                }}
                 disabled={step === 1}
                 className="btn-ghost"
               >
@@ -311,7 +330,10 @@ export function Booking({
 
               {step < 3 ? (
                 <button
-                  onClick={() => setStep((s) => Math.min(3, s + 1))}
+                  onClick={() => {
+                    setSubmitError(null);
+                    setStep((s) => Math.min(3, s + 1));
+                  }}
                   disabled={!canGoNext}
                   className="btn-primary"
                 >
@@ -479,6 +501,8 @@ function DateTimePicker({
   blockedDates,
   businessHours,
   noticeHours,
+  timeZone,
+  notice,
 }: {
   service: Service;
   selectedDate: Date | null;
@@ -490,9 +514,11 @@ function DateTimePicker({
   blockedDates: BlockedDate[];
   businessHours: BusinessHour[];
   noticeHours: number;
+  timeZone?: string;
+  notice?: string | null;
 }) {
-  const [month, setMonth] = useState<Date>(startOfMonth(new Date()));
-  const today = startOfDay(new Date());
+  const [month, setMonth] = useState<Date>(startOfMonth(businessNow(timeZone)));
+  const today = businessToday(timeZone);
 
   const days = useMemo(() => {
     const start = startOfWeek(startOfMonth(month), { weekStartsOn: 0 });
@@ -523,6 +549,12 @@ function DateTimePicker({
         <span className="font-semibold text-ink-900">{service.name}</span>. Bookings require at
         least {noticeHours} hour{noticeHours === 1 ? '' : 's'} of notice.
       </p>
+
+      {notice && (
+        <div className="mt-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+          {notice}
+        </div>
+      )}
 
       <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* Calendar */}

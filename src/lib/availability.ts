@@ -1,7 +1,7 @@
 import { addMinutes } from 'date-fns';
 import {
-  Appointment,
   BlockedDate,
+  BookedSlot,
   BusinessHour,
   BusinessSettings,
   Service,
@@ -12,13 +12,14 @@ import {
   formatTimeLabel,
   toDateString,
 } from './utils';
+import { businessNow } from './businessTime';
 
 interface GenerateSlotsInput {
   date: Date;
   service: Service;
   businessHours: BusinessHour[];
   blockedDates: BlockedDate[];
-  appointments: Appointment[];
+  appointments: BookedSlot[];
   settings: BusinessSettings | null;
   now?: Date;
 }
@@ -30,7 +31,7 @@ export function generateAvailableSlots({
   blockedDates,
   appointments,
   settings,
-  now = new Date(),
+  now = businessNow(settings?.time_zone),
 }: GenerateSlotsInput): TimeSlot[] {
   if (!service) return [];
 

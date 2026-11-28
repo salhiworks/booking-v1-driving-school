@@ -69,7 +69,11 @@ export function Appointments() {
     setBusyId(id);
     try {
       const { error } = await supabase.from('appointments').update({ status }).eq('id', id);
-      if (error) throw error;
+      if (error) {
+        // The status stays as it was; an overlap with another booking is refused by the database.
+        setError(error.code === '23P01' ? 'This time overlaps another booking.' : error.message || 'Could not update appointment.');
+        return;
+      }
       setAppointments((prev) => prev.map((a) => (a.id === id ? { ...a, status } : a)));
     } catch (err: any) {
       setError(err?.message ?? 'Could not update appointment.');
