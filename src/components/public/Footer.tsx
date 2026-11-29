@@ -5,6 +5,13 @@ import { BusinessSettings, BusinessHour } from '../../types';
 import { weekdayName } from '../../lib/utils';
 import { format, parse } from 'date-fns';
 
+// Legal pages: fill in a real URL to show a link (entries without one stay hidden).
+const LEGAL_LINKS = [
+  { label: 'Privacy', href: '' },
+  { label: 'Terms', href: '' },
+  { label: 'Safety', href: '' },
+];
+
 interface FooterProps {
   settings: BusinessSettings | null;
   businessHours: BusinessHour[];
@@ -24,6 +31,7 @@ export function Footer({ settings, businessHours }: FooterProps) {
   const phone = settings?.business_phone ?? '(555) 123-4567';
   const address = settings?.business_address ?? 'City center driving hub';
   const year = new Date().getFullYear();
+  const legalLinks = LEGAL_LINKS.filter((l) => l.href);
 
   const sortedHours = [...businessHours].sort((a, b) => a.weekday - b.weekday);
 
@@ -110,11 +118,15 @@ export function Footer({ settings, businessHours }: FooterProps) {
 
         <div className="flex flex-col items-start justify-between gap-4 border-t border-white/10 py-6 text-xs text-ink-400 sm:flex-row sm:items-center">
           <div>© {year} {name}. All rights reserved.</div>
-          <div className="flex items-center gap-4">
-            <a href="#" className="hover:text-white">Privacy</a>
-            <a href="#" className="hover:text-white">Terms</a>
-            <a href="#" className="hover:text-white">Safety</a>
-          </div>
+          {legalLinks.length > 0 && (
+            <div className="flex items-center gap-4">
+              {legalLinks.map((l) => (
+                <a key={l.label} href={l.href} className="hover:text-white">
+                  {l.label}
+                </a>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </footer>

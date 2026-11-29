@@ -305,6 +305,7 @@ function ServiceModal({
           </div>
           <button
             onClick={onClose}
+            aria-label="Close"
             className="grid h-9 w-9 place-items-center rounded-full border border-ink-200 text-ink-700 hover:bg-ink-50"
           >
             <X className="h-4 w-4" />
@@ -313,8 +314,9 @@ function ServiceModal({
 
         <form onSubmit={submit} className="space-y-4 p-6">
           <div>
-            <label className="label-field">Lesson name</label>
+            <label className="label-field" htmlFor="service-name">Lesson name</label>
             <input
+              id="service-name"
               required
               type="text"
               value={form.name}
@@ -325,8 +327,9 @@ function ServiceModal({
           </div>
 
           <div>
-            <label className="label-field">Description</label>
+            <label className="label-field" htmlFor="service-description">Description</label>
             <textarea
+              id="service-description"
               rows={3}
               value={form.description}
               onChange={(e) => update('description', e.target.value)}
@@ -337,8 +340,9 @@ function ServiceModal({
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="label-field">Duration (minutes)</label>
+              <label className="label-field" htmlFor="service-duration">Duration (minutes)</label>
               <input
+                id="service-duration"
                 required
                 type="number"
                 min={15}
@@ -349,8 +353,9 @@ function ServiceModal({
               />
             </div>
             <div>
-              <label className="label-field">Price</label>
+              <label className="label-field" htmlFor="service-price">Price</label>
               <input
+                id="service-price"
                 required
                 type="number"
                 min={0}

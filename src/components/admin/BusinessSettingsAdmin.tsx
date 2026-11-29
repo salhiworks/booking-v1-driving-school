@@ -153,9 +153,10 @@ export function BusinessSettingsAdmin({ onUpdated }: Props) {
           </div>
           <div className="grid grid-cols-1 gap-4 p-6 sm:grid-cols-2">
             <div className="sm:col-span-2">
-              <label className="label-field">Driving School Name</label>
+              <label className="label-field" htmlFor="settings-name">Driving School Name</label>
               <IconInput icon={<Building2 className="h-4 w-4" />}>
                 <input
+                  id="settings-name"
                   required
                   type="text"
                   value={form.business_name}
@@ -166,9 +167,10 @@ export function BusinessSettingsAdmin({ onUpdated }: Props) {
               </IconInput>
             </div>
             <div>
-              <label className="label-field">Driving School Email</label>
+              <label className="label-field" htmlFor="settings-email">Driving School Email</label>
               <IconInput icon={<Mail className="h-4 w-4" />}>
                 <input
+                  id="settings-email"
                   required
                   type="email"
                   value={form.business_email}
@@ -179,9 +181,10 @@ export function BusinessSettingsAdmin({ onUpdated }: Props) {
               </IconInput>
             </div>
             <div>
-              <label className="label-field">Driving School Phone</label>
+              <label className="label-field" htmlFor="settings-phone">Driving School Phone</label>
               <IconInput icon={<Phone className="h-4 w-4" />}>
                 <input
+                  id="settings-phone"
                   required
                   type="tel"
                   value={form.business_phone}
@@ -192,9 +195,10 @@ export function BusinessSettingsAdmin({ onUpdated }: Props) {
               </IconInput>
             </div>
             <div className="sm:col-span-2">
-              <label className="label-field">Driving School Address</label>
+              <label className="label-field" htmlFor="settings-address">Driving School Address</label>
               <IconInput icon={<MapPin className="h-4 w-4" />}>
                 <input
+                  id="settings-address"
                   required
                   type="text"
                   value={form.business_address}
@@ -219,9 +223,10 @@ export function BusinessSettingsAdmin({ onUpdated }: Props) {
           </div>
           <div className="space-y-4 p-6">
             <div>
-              <label className="label-field">Slot interval (minutes)</label>
+              <label className="label-field" htmlFor="settings-slot-interval">Slot interval (minutes)</label>
               <IconInput icon={<Clock4 className="h-4 w-4" />}>
                 <input
+                  id="settings-slot-interval"
                   required
                   type="number"
                   min={5}
@@ -236,9 +241,10 @@ export function BusinessSettingsAdmin({ onUpdated }: Props) {
               </p>
             </div>
             <div>
-              <label className="label-field">Booking notice (hours)</label>
+              <label className="label-field" htmlFor="settings-booking-notice">Booking notice (hours)</label>
               <IconInput icon={<Bell className="h-4 w-4" />}>
                 <input
+                  id="settings-booking-notice"
                   required
                   type="number"
                   min={0}
@@ -253,9 +259,10 @@ export function BusinessSettingsAdmin({ onUpdated }: Props) {
               </p>
             </div>
             <div>
-              <label className="label-field">Time Zone</label>
+              <label className="label-field" htmlFor="settings-time-zone">Time Zone</label>
               <IconInput icon={<Globe className="h-4 w-4" />}>
                 <select
+                  id="settings-time-zone"
                   required
                   value={form.time_zone}
                   onChange={(e) => update('time_zone', e.target.value)}
@@ -290,13 +297,13 @@ export function BusinessSettingsAdmin({ onUpdated }: Props) {
       </div>
 
       {error && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+        <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
           {error}
         </div>
       )}
 
       <div className="sticky bottom-4 z-10 mx-auto flex items-center justify-between gap-3 rounded-2xl border border-ink-100 bg-white px-5 py-3 shadow-elevated">
-        <div className="text-xs text-ink-500">
+        <div role="status" className="text-xs text-ink-500">
           {savedAt ? `Saved ${savedAt.toLocaleTimeString()}` : 'Update your business details to keep your public website accurate.'}
         </div>
         <button type="submit" disabled={saving} className="btn-primary">

@@ -183,8 +183,9 @@ export function BusinessHoursAdmin() {
 
                 <div className="grid grid-cols-2 gap-2 sm:col-span-5">
                   <div>
-                    <label className="label-field">Start</label>
+                    <label className="label-field" htmlFor={`hours-${h.weekday}-start`}>Start</label>
                     <input
+                      id={`hours-${h.weekday}-start`}
                       type="time"
                       disabled={!h.is_open}
                       value={trimTime(h.start_time)}
@@ -193,8 +194,9 @@ export function BusinessHoursAdmin() {
                     />
                   </div>
                   <div>
-                    <label className="label-field">End</label>
+                    <label className="label-field" htmlFor={`hours-${h.weekday}-end`}>End</label>
                     <input
+                      id={`hours-${h.weekday}-end`}
                       type="time"
                       disabled={!h.is_open}
                       value={trimTime(h.end_time)}

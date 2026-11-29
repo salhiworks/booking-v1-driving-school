@@ -96,8 +96,9 @@ export function BlockedDatesAdmin({ timeZone }: { timeZone?: string | null }) {
         </div>
         <form onSubmit={addBlocked} className="space-y-4 p-6">
           <div>
-            <label className="label-field">Date</label>
+            <label className="label-field" htmlFor="blocked-date">Date</label>
             <input
+              id="blocked-date"
               type="date"
               required
               value={date}
@@ -107,8 +108,9 @@ export function BlockedDatesAdmin({ timeZone }: { timeZone?: string | null }) {
             />
           </div>
           <div>
-            <label className="label-field">Reason (optional)</label>
+            <label className="label-field" htmlFor="blocked-reason">Reason (optional)</label>
             <input
+              id="blocked-reason"
               type="text"
               value={reason}
               onChange={(e) => setReason(e.target.value)}
