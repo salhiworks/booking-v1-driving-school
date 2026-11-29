@@ -24,6 +24,8 @@ interface PublicData {
   settings: BusinessSettings | null;
   loading: boolean;
   error: string | null;
+  /** The tables don't exist yet (a fresh Supabase project). */
+  missingTables: boolean;
   isDemo: boolean;
   refresh: () => Promise<void>;
 }
@@ -44,6 +46,7 @@ export function usePublicData(): PublicData {
   );
   const [loading, setLoading] = useState(isSupabaseConfigured);
   const [error, setError] = useState<string | null>(null);
+  const [missingTables, setMissingTables] = useState(false);
 
   const load = async () => {
     if (!isSupabaseConfigured) {
@@ -57,6 +60,7 @@ export function usePublicData(): PublicData {
 
     setLoading(true);
     setError(null);
+    setMissingTables(false);
     try {
       const [servicesRes, hoursRes, blockedRes, settingsRes] = await Promise.all([
         supabase.from('services').select('*').eq('is_active', true).order('price'),
@@ -76,6 +80,7 @@ export function usePublicData(): PublicData {
       setSettings(settingsRes.data ?? null);
     } catch (err: any) {
       setError(err?.message ?? 'Failed to load data');
+      setMissingTables(err?.code === 'PGRST205' || err?.code === '42P01');
     } finally {
       setLoading(false);
     }
@@ -93,6 +98,7 @@ export function usePublicData(): PublicData {
     settings,
     loading,
     error,
+    missingTables,
     isDemo: !isSupabaseConfigured,
     refresh: load,
   };

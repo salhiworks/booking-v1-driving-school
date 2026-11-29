@@ -57,8 +57,8 @@ interface BookingProps {
   settings: BusinessSettings | null;
   initialService: Service | null;
   onBookingComplete: (data: BookingSummary) => void;
-  /** The public catalog/settings could not be loaded (never replaced by demo data). */
-  loadError?: boolean;
+  /** The public catalog/settings could not be loaded (never replaced by demo data); "missing" = no tables yet. */
+  loadError?: false | 'missing' | 'error';
   onRetryLoad?: () => void;
 }
 
@@ -187,18 +187,15 @@ export function Booking({
   // Shown instead of the time slots when they can't be trusted.
   const slotsNotice: ReactNode = !timeZone ? (
     <BookingNotice
-      title="Online booking isn't set up yet."
+      title={settings?.time_zone === undefined ? DATABASE_UPDATE_TITLE : "Online booking isn't set up yet."}
       detail={
         settings?.time_zone === undefined
-          ? 'Site owner: run the Full Setup SQL from the guide in the Supabase SQL Editor.'
+          ? DATABASE_UPDATE_DETAIL
           : 'Site owner: choose your business time zone in the dashboard Settings.'
       }
     />
   ) : busyError === 'missing' ? (
-    <BookingNotice
-      title="Online booking isn't set up yet."
-      detail="Site owner: run the Full Setup SQL from the guide in the Supabase SQL Editor."
-    />
+    <BookingNotice title={DATABASE_UPDATE_TITLE} detail={DATABASE_UPDATE_DETAIL} />
   ) : busyError === 'error' ? (
     <BookingNotice
       title="We couldn't load the available times. Please try again."
@@ -307,7 +304,13 @@ export function Booking({
               {/* Main step content */}
               <div className="lg:col-span-8 lg:border-r lg:border-ink-100">
                 <div className="px-6 py-8 sm:px-10 sm:py-10">
-                  {loadError && (
+                  {loadError === 'missing' && (
+                    <BookingNotice
+                      title="Online booking isn't set up yet."
+                      detail="Site owner: run the Full Setup SQL from the guide in the Supabase SQL Editor."
+                    />
+                  )}
+                  {loadError === 'error' && (
                     <BookingNotice
                       title="We couldn't load the available times. Please try again."
                       onRetry={onRetryLoad}
@@ -537,6 +540,11 @@ function ServicePicker({
   );
 }
 
+/* An existing database created with an earlier version of the guide's SQL. */
+const DATABASE_UPDATE_TITLE = 'Online booking needs a database update.';
+const DATABASE_UPDATE_DETAIL =
+  'Site owner: this database was set up with an earlier version of the guide. Don\'t run the Full Setup SQL again — it can\'t update existing tables. See "Database setup is out of date" in the project README.';
+
 /* Setup or loading problem, shown where the time slots (or the booking flow) would be. */
 function BookingNotice({
   title,
@@ -627,7 +635,7 @@ function DateTimePicker({
       </p>
 
       {notice && (
-        <div className="mt-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+        <div role="alert" className="mt-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
           {notice}
         </div>
       )}
@@ -638,6 +646,7 @@ function DateTimePicker({
           <div className="flex items-center justify-between">
             <button
               onClick={() => setMonth(addMonths(month, -1))}
+              aria-label="Previous month"
               disabled={isSameMonth(month, today)}
               className="grid h-9 w-9 place-items-center rounded-full border border-ink-200 bg-white text-ink-700 transition-all hover:border-ink-300 hover:shadow-soft disabled:cursor-not-allowed disabled:opacity-40"
             >
@@ -648,6 +657,7 @@ function DateTimePicker({
             </div>
             <button
               onClick={() => setMonth(addMonths(month, 1))}
+              aria-label="Next month"
               className="grid h-9 w-9 place-items-center rounded-full border border-ink-200 bg-white text-ink-700 transition-all hover:border-ink-300 hover:shadow-soft"
             >
               <ChevronRight className="h-4 w-4" />
@@ -769,10 +779,11 @@ function DetailsForm({
 
       <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="sm:col-span-2">
-          <label className="label-field">Full name</label>
+          <label className="label-field" htmlFor="booking-name">Full name</label>
           <div className="relative">
             <User className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
             <input
+              id="booking-name"
               type="text"
               value={form.fullName}
               onChange={(e) => update('fullName', e.target.value)}
@@ -784,10 +795,11 @@ function DetailsForm({
         </div>
 
         <div>
-          <label className="label-field">Email</label>
+          <label className="label-field" htmlFor="booking-email">Email</label>
           <div className="relative">
             <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
             <input
+              id="booking-email"
               type="email"
               value={form.email}
               onChange={(e) => update('email', e.target.value)}
@@ -799,10 +811,11 @@ function DetailsForm({
         </div>
 
         <div>
-          <label className="label-field">Phone</label>
+          <label className="label-field" htmlFor="booking-phone">Phone</label>
           <div className="relative">
             <Phone className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
             <input
+              id="booking-phone"
               type="tel"
               value={form.phone}
               onChange={(e) => update('phone', e.target.value)}
@@ -814,10 +827,11 @@ function DetailsForm({
         </div>
 
         <div className="sm:col-span-2">
-          <label className="label-field">Notes (optional)</label>
+          <label className="label-field" htmlFor="booking-notes">Notes (optional)</label>
           <div className="relative">
             <NotebookPen className="pointer-events-none absolute left-3 top-4 h-4 w-4 text-ink-400" />
             <textarea
+              id="booking-notes"
               rows={3}
               value={form.notes}
               onChange={(e) => update('notes', e.target.value)}
@@ -829,7 +843,7 @@ function DetailsForm({
       </div>
 
       {submitError && (
-        <div className="mt-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+        <div role="alert" className="mt-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
           {submitError}
         </div>
       )}

@@ -32,9 +32,9 @@ export function SuccessScreen({ booking, onBookAnother }: SuccessScreenProps) {
                 <CheckCircle2 className="h-4 w-4" />
                 Booking received
               </div>
-              <div className="absolute bottom-6 left-6 right-6 text-white">
+              <div role="status" className="absolute bottom-6 left-6 right-6 text-white">
                 <h2 className="display-font text-2xl font-extrabold sm:text-3xl">
-                  You're all set, {fullName.split(' ')[0]}.
+                  Request received, {fullName.split(' ')[0]}.
                 </h2>
                 <p className="mt-1 max-w-md text-sm text-white/85">
                   Your driving lesson request is pending confirmation. We'll reach out shortly

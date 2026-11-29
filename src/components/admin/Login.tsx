@@ -57,10 +57,11 @@ export function Login({ onSubmit }: LoginProps) {
 
           <form onSubmit={handle} className="mt-8 space-y-4">
             <div>
-              <label className="label-field">Email</label>
+              <label className="label-field" htmlFor="admin-email">Email</label>
               <div className="relative">
                 <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
                 <input
+                  id="admin-email"
                   type="email"
                   required
                   value={email}
@@ -73,10 +74,11 @@ export function Login({ onSubmit }: LoginProps) {
             </div>
 
             <div>
-              <label className="label-field">Password</label>
+              <label className="label-field" htmlFor="admin-password">Password</label>
               <div className="relative">
                 <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
                 <input
+                  id="admin-password"
                   type={show ? 'text' : 'password'}
                   required
                   value={password}
@@ -97,7 +99,7 @@ export function Login({ onSubmit }: LoginProps) {
             </div>
 
             {error && (
-              <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+              <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
                 {error}
               </div>
             )}

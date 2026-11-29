@@ -71,6 +71,7 @@ export function AdminLayout({
             <Logo name={businessName ?? 'DriveWell'} />
             <button
               onClick={() => setMobileOpen(false)}
+              aria-label="Close menu"
               className="grid h-9 w-9 place-items-center rounded-full border border-ink-200 text-ink-700 lg:hidden"
             >
               <X className="h-4 w-4" />
@@ -160,6 +161,7 @@ export function AdminLayout({
         <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-ink-100 bg-white/90 px-5 py-4 backdrop-blur sm:px-8">
           <button
             onClick={() => setMobileOpen(true)}
+            aria-label="Open menu"
             className="grid h-10 w-10 place-items-center rounded-xl border border-ink-200 text-ink-700 lg:hidden"
           >
             <Menu className="h-5 w-5" />
