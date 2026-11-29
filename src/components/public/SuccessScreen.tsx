@@ -111,7 +111,7 @@ export function SuccessScreen({ booking, onBookAnother }: SuccessScreenProps) {
                       </li>
                       <li className="flex gap-2">
                         <span className="font-bold text-ink-900">2.</span>
-                        We send a confirmation email with full lesson details and pickup info.
+                        We contact you by phone or email to confirm lesson details and pickup.
                       </li>
                       <li className="flex gap-2">
                         <span className="font-bold text-ink-900">3.</span>
@@ -149,8 +149,8 @@ export function SuccessScreen({ booking, onBookAnother }: SuccessScreenProps) {
             <div className="border-t border-ink-100 bg-white px-6 py-5 sm:px-10">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <p className="text-xs text-ink-500">
-                  A confirmation has been queued. Please save this page or screenshot the
-                  details.
+                  We'll confirm your request by phone or email. Please save this page or
+                  screenshot the details.
                 </p>
                 <button onClick={onBookAnother} className="btn-primary">
                   Book another lesson

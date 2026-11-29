@@ -399,11 +399,11 @@ export function Booking({
                   {submitting ? (
                     <>
                       <Spinner className="h-4 w-4" />
-                      Submitting…
+                      Sending request…
                     </>
                   ) : (
                     <>
-                      Confirm booking
+                      Request booking
                       <ArrowRight className="h-4 w-4" />
                     </>
                   )}
@@ -850,8 +850,7 @@ function DetailsForm({
 
       <div className="mt-6 flex items-start gap-3 rounded-xl bg-ink-50 p-4 text-xs text-ink-600">
         <CheckCircle2 className="mt-0.5 h-4 w-4 flex-none text-emerald-600" />
-        Your booking will be marked as pending until our team confirms it by phone or email,
-        usually within a few hours.
+        Your booking will be marked as pending until our team confirms it by phone or email.
       </div>
     </div>
   );
