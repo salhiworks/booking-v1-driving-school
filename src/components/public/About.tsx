@@ -44,7 +44,7 @@ export function About() {
                 <div className="overflow-hidden rounded-3xl border border-ink-100 bg-white shadow-card">
                   <img
                     src={IMAGES.aboutPortrait}
-                    alt="Calm suburban road during a driving lesson"
+                    alt="Quiet residential street lined with autumn trees"
                     className="aspect-square h-full w-full object-cover"
                     loading="lazy"
                   />

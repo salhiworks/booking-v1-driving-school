@@ -71,7 +71,7 @@ export function Hero({ settings, onBookClick, onLearnMore }: HeroProps) {
                 <div className="aspect-[5/6] w-full sm:aspect-[4/5]">
                   <img
                     src={IMAGES.hero}
-                    alt="Student practicing safe driving with a driving instructor on a calm city road"
+                    alt="Student driving with an instructor in the passenger seat"
                     className="h-full w-full object-cover"
                     loading="eager"
                   />
