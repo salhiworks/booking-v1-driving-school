@@ -35,7 +35,7 @@ const SERVICE_IMAGE_LIBRARY: { keywords: string[]; url: string }[] = [
   },
   {
     keywords: ['parking', 'parallel', 'reverse'],
-    url: 'https://images.unsplash.com/photo-1469295085789-1e60e26b6a45?auto=format&fit=crop&w=1200&q=80',
+    url: 'https://images.unsplash.com/photo-1502877338535-766e1452684a?auto=format&fit=crop&w=1200&q=80',
   },
   {
     keywords: ['road test', 'test prep', 'exam'],
