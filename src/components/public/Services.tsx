@@ -25,7 +25,7 @@ export function Services({ services, loading, onSelectService }: ServicesProps) 
             </h2>
           </div>
           <p className="max-w-xl text-base leading-relaxed text-ink-600">
-            From your very first time behind the wheel to road test preparation, our certified
+            From your very first time behind the wheel to road test preparation, our
             instructors build calm, structured lessons around your pace, your goals, and your
             schedule.
           </p>
@@ -101,11 +101,11 @@ function ServiceCard({
       <div className="flex flex-1 flex-col p-6">
         <p className="line-clamp-3 text-sm leading-relaxed text-ink-600">
           {service.description ||
-            'A focused driving lesson tailored to your skill level — taught by a certified, patient instructor in a calm, professional environment.'}
+            'A focused driving lesson tailored to your skill level — taught by a patient instructor in a calm, professional environment.'}
         </p>
 
         <ul className="mt-4 space-y-1.5">
-          <Feature text="Certified instructor & dual-control car" />
+          <Feature text="Patient instructor & dual-control car" />
           <Feature text="Door-to-door pickup options" />
           <Feature text="Personalised lesson plan" />
         </ul>

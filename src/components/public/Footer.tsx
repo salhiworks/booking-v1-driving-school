@@ -46,7 +46,7 @@ export function Footer({ settings, businessHours }: FooterProps) {
           <div className="md:col-span-5">
             <Logo name={name} variant="light" />
             <p className="mt-5 max-w-md text-sm leading-relaxed text-ink-300">
-              {name} pairs students with certified, patient driving instructors. Calm lessons,
+              {name} pairs students with patient driving instructors. Calm lessons,
               real progress, and a confident start on the road.
             </p>
 

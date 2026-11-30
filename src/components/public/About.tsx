@@ -4,8 +4,8 @@ import { IMAGES } from '../../lib/images';
 const VALUES = [
   {
     icon: ShieldCheck,
-    title: 'Calm, certified instructors',
-    body: 'Every instructor is fully certified, background-checked, and trained to teach with patience and clarity.',
+    title: 'Calm, patient instructors',
+    body: 'Lessons are taught with patience and clarity, one skill at a time.',
   },
   {
     icon: Car,
@@ -35,7 +35,7 @@ export function About() {
               <div className="col-span-4 overflow-hidden rounded-3xl border border-ink-100 bg-white shadow-elevated">
                 <img
                   src={IMAGES.about}
-                  alt="Certified driving instructor reviewing a lesson plan with a student before a driving lesson"
+                  alt="Driving instructor reviewing a lesson plan with a student before a driving lesson"
                   className="aspect-[4/5] h-full w-full object-cover"
                   loading="lazy"
                 />
@@ -53,32 +53,29 @@ export function About() {
                   <div className="pointer-events-none absolute inset-0 opacity-40 bg-mesh-dark" />
                   <div className="relative">
                     <div className="text-[11px] font-semibold uppercase tracking-wider text-navy-200">
-                      Pass rate
+                      Lesson plan
                     </div>
-                    <div className="display-font mt-1 text-3xl font-extrabold">96%</div>
+                    <div className="display-font mt-1 text-3xl font-extrabold">Yours</div>
                   </div>
                   <div className="relative mt-4 text-[11px] leading-snug text-navy-100">
-                    Of our test-ready students passed their road test on the first or second
-                    attempt last year.
+                    Built around your pace, your goals and the routes you actually drive.
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* Floating quote */}
+            {/* What to expect card */}
             <div className="absolute -bottom-6 left-4 right-4 hidden rounded-2xl border border-white/60 bg-white p-4 shadow-elevated md:left-8 md:right-auto md:block md:max-w-sm">
               <div className="flex items-center gap-2 text-sun-500">
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <span key={i} className="text-sm">★</span>
-                ))}
+                <Route className="h-4 w-4" />
               </div>
               <p className="mt-2 text-sm leading-relaxed text-ink-700">
-                “My instructor turned what felt impossible into a calm, achievable routine. I
-                passed my road test in eight weeks.”
+                Each lesson starts with a quick recap, moves to practice on real roads, and ends
+                with clear feedback on what to work on next.
               </p>
               <div className="mt-3 flex items-center gap-2 text-xs text-ink-500">
                 <Heart className="h-3.5 w-3.5 text-rose-500" />
-                Maya · Beginner student, 2025
+                How a lesson works
               </div>
             </div>
           </div>
@@ -95,7 +92,7 @@ export function About() {
             </h2>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-ink-600">
               We believe great drivers are made through structured practice, patient
-              instruction, and steady real-world experience. Our certified instructors
+              instruction, and steady real-world experience. Our instructors
               focus on safe habits, road awareness, and confidence — never pressure.
             </p>
 

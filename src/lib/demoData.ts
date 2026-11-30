@@ -35,7 +35,7 @@ export const DEMO_SERVICES: Service[] = [
     id: 'demo-standard',
     name: 'Standard Driving Lesson',
     description:
-      'A full driving lesson on familiar city routes. Lane discipline, intersections, and steady real-world practice with a certified instructor.',
+      'A full driving lesson on familiar city routes. Lane discipline, intersections, and steady real-world practice with your instructor.',
     duration_minutes: 90,
     price: 95,
     is_active: true,
@@ -45,7 +45,7 @@ export const DEMO_SERVICES: Service[] = [
     id: 'demo-highway',
     name: 'Highway Driving Lesson',
     description:
-      'Build confidence on multi-lane roads. Merging, lane changes, safe following distances, and calm pace control with expert guidance.',
+      'Build confidence on multi-lane roads. Merging, lane changes, safe following distances, and calm pace control with step-by-step guidance.',
     duration_minutes: 90,
     price: 110,
     is_active: true,

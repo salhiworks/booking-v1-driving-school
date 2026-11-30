@@ -1,4 +1,4 @@
-import { ArrowRight, ShieldCheck, Star, Sparkles, MapPin, Clock } from 'lucide-react';
+import { ArrowRight, ShieldCheck, Sparkles, MapPin, Clock } from 'lucide-react';
 import { IMAGES } from '../../lib/images';
 import { BusinessSettings } from '../../types';
 
@@ -40,7 +40,7 @@ export function Hero({ settings, onBookClick, onLearnMore }: HeroProps) {
             </h1>
 
             <p className="mt-6 max-w-xl text-base leading-relaxed text-ink-600 sm:text-lg">
-              {businessName.split(' ')[0] || 'DriveWell'} pairs you with certified, patient
+              {businessName.split(' ')[0] || 'DriveWell'} pairs you with patient
               instructors who teach safe habits, road awareness, and confidence —
               from your very first lesson to road test day.
             </p>
@@ -57,8 +57,8 @@ export function Hero({ settings, onBookClick, onLearnMore }: HeroProps) {
 
             {/* Trust strip */}
             <div className="mt-10 grid grid-cols-3 gap-4 sm:max-w-md">
-              <Trust label="Certified instructors" icon={<ShieldCheck className="h-4 w-4" />} />
-              <Trust label="5★ student rated" icon={<Star className="h-4 w-4" />} />
+              <Trust label="Patient instructors" icon={<ShieldCheck className="h-4 w-4" />} />
+              <Trust label="Book online" icon={<Clock className="h-4 w-4" />} />
               <Trust label="Local pickup" icon={<MapPin className="h-4 w-4" />} />
             </div>
           </div>
@@ -71,7 +71,7 @@ export function Hero({ settings, onBookClick, onLearnMore }: HeroProps) {
                 <div className="aspect-[5/6] w-full sm:aspect-[4/5]">
                   <img
                     src={IMAGES.hero}
-                    alt="Student practicing safe driving with a certified driving instructor on a calm city road"
+                    alt="Student practicing safe driving with a driving instructor on a calm city road"
                     className="h-full w-full object-cover"
                     loading="eager"
                   />
@@ -85,10 +85,10 @@ export function Hero({ settings, onBookClick, onLearnMore }: HeroProps) {
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="text-[11px] font-semibold uppercase tracking-wider text-ink-500">
-                      Next available
+                      Next step
                     </div>
                     <div className="truncate text-sm font-semibold text-ink-900">
-                      Today · Beginner Driving Lesson · 4:30 PM
+                      Pick a lesson and a time
                     </div>
                   </div>
                   <button
@@ -120,12 +120,12 @@ export function Hero({ settings, onBookClick, onLearnMore }: HeroProps) {
               {/* Stats badge */}
               <div className="absolute -right-2 bottom-24 hidden rotate-[3deg] rounded-2xl border border-white/60 bg-white px-4 py-3 shadow-elevated sm:block">
                 <div className="text-[10px] font-semibold uppercase tracking-wider text-ink-500">
-                  Students this year
+                  Lessons
                 </div>
-                <div className="display-font text-2xl font-extrabold text-ink-900">1,240+</div>
+                <div className="display-font text-2xl font-extrabold text-ink-900">Step by step</div>
                 <div className="mt-1 flex items-center gap-1 text-[11px] font-medium text-emerald-700">
                   <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                  Confidently on the road
+                  From first drive to test day
                 </div>
               </div>
             </div>
